@@ -482,11 +482,6 @@
   .contact-cell{padding:24px 26px; border-right:1px solid var(--line);}
   .contact-cell:last-child{border-right:none;}
   .contact-cell .label{margin-bottom:9px; display:block;}
-  .contact-cell a, .contact-cell span{
-    font-family:var(--display); font-weight:500; font-size:1.16rem;
-    color:var(--ink); text-decoration:none; word-break:break-word;
-  }
-  .contact-cell a:hover{color:var(--accent);}
 
   /* ---- footer ---- */
   footer{
@@ -582,6 +577,99 @@
     max-width:100%; max-height:80vh; display:block;
   }
 
+  /* ---- Hero: cursor lens reveal (two stacked copies; the top one is masked to a circle) ---- */
+  .xhero{position:relative; display:grid; overflow:hidden;}
+  /* the hero pins in place while scrolling grows the lens until it covers the whole hero */
+  .xh-pin{position:relative;}
+  .xh-pin .xhero{position:sticky; top:var(--pin-top,56px);}
+  .xh-spacer{height:90vh;}
+  .xh-layer{grid-area:1/1; position:relative; display:flex; align-items:center;
+    min-height:min(calc(100vh - 56px),860px); padding:84px 0 72px;}
+  .xh-front{position:relative; z-index:1; width:100%;}
+  .xh-words{position:absolute; inset:0; display:flex; flex-direction:column; justify-content:space-evenly;
+    overflow:hidden; pointer-events:none; user-select:none;}
+  .xh-row{white-space:nowrap; font-family:var(--display); font-weight:700; line-height:.86;
+    font-size:clamp(84px,14vw,230px); letter-spacing:-.03em; will-change:transform;}
+  .xh-unit{display:inline-block; padding-right:.4em;}
+  .xh-base .xh-row{color:transparent; -webkit-text-stroke:1.2px rgba(20,27,39,.09);}
+  .xh-reveal{
+    --ground:#0c1017; --panel:#121823; --panel-2:#141b26;
+    --ink:#eef2f7; --ink-soft:#b3bdcb; --ink-faint:#7b8798;
+    --line:#263142; --line-strong:#3a475b; --accent:#ff5a36; --accent-soft:rgba(255,90,54,.14);
+    background-color:var(--ground); color:var(--ink);
+    background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:28px 28px;
+    clip-path:polygon(0 0,0 0,0 0);   /* JS draws a moving blob path here */
+    z-index:2;
+    pointer-events:none;
+  }
+  /* static robot in the dark layer: does not move, only revealed by the lens */
+  .xh-robot{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:min(680px,62vw); max-height:92%; object-fit:contain; pointer-events:none; mix-blend-mode:screen;}
+  .xh-reveal .xh-row{color:rgba(255,90,54,.14); -webkit-text-stroke:1.5px rgba(255,90,54,.85);}
+  .xh-facts{font-family:var(--mono); font-size:12.5px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--ink-soft); margin:22px 0 0;}
+  .vex-hover{color:var(--accent); font-weight:600; border-bottom:1px dashed currentColor; cursor:pointer; outline:none;}
+
+  /* ---- skills band, moved sideways by scroll ---- */
+  .band{border-top:1px solid var(--line); overflow:hidden; padding:20px 0; background:var(--panel-2);}
+  .band-track{white-space:nowrap; font-family:var(--display); font-weight:600;
+    font-size:clamp(28px,4.4vw,56px); letter-spacing:-.01em; color:var(--ink); will-change:transform;}
+  .band-track .bi{margin-right:.55em;}
+  .band-track .bd{color:var(--accent); margin-right:.55em;}
+
+  /* ---- scroll-scrubbed reading: words light up as they pass through the viewport ---- */
+  .scrub .w{opacity:.16; transition:opacity .35s ease;}
+  .scrub .w.lit{opacity:1;}
+
+  /* ---- rolling link text: the copy sits right under the text and pushes it up ---- */
+  .roll{display:inline-block; position:relative; overflow:hidden; vertical-align:bottom; line-height:1.1;}
+  .roll .rr{display:block; white-space:nowrap;}
+  .roll .rr2{position:absolute; left:0; top:100%;}
+  .roll .ch{display:inline-block; transition:transform .7s cubic-bezier(.76,0,.24,1);
+    transition-delay:calc(var(--i) * 18ms); will-change:transform;}
+  .roll-host:hover .roll .ch, .roll-host:focus-visible .roll .ch{transform:translate3d(0,-100%,0);}
+  /* looping version: keeps rolling while hovered, finishes its current roll after the mouse leaves */
+  @keyframes rollLoop{
+    0%{transform:translate3d(0,0,0);}
+    100%{transform:translate3d(0,-100%,0);}
+  }
+  .roll .ch.loop{transition:none; animation:rollLoop var(--d,.85s) linear infinite; animation-delay:var(--dl,0s);}
+
+  /* ---- contact: six equal cells ---- */
+  .cgrid{display:grid; grid-template-columns:repeat(2,1fr); border:1px solid var(--line-strong); background:var(--panel-2);}
+  .cgrid > *{position:relative; display:flex; flex-direction:column; justify-content:space-between; gap:12px;
+    min-height:96px; padding:14px 18px; color:var(--ink); text-decoration:none; outline:none;
+    border-bottom:1px solid var(--line); transition:background-color .3s ease;}
+  .cgrid > *:nth-child(odd){border-right:1px solid var(--line);}
+  .cgrid > *:nth-last-child(-n+2){border-bottom:none;}
+  .cgrid > *:focus-visible{outline:2px solid var(--accent); outline-offset:-2px;}
+  .cgrid > *:hover{background:var(--panel);}
+  .ctop{display:flex; justify-content:space-between; align-items:center;
+    font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint);}
+  .ctop .cact{transition:color .3s ease;}
+  .cgrid > *:hover .cact{color:var(--accent);}
+  .cbig{font-family:var(--display); font-weight:600; font-size:clamp(18px,1.9vw,24px); letter-spacing:-.01em;
+    line-height:1.1; color:var(--ink); transition:color .3s ease;}
+  .cgrid > *:hover .cbig{color:var(--accent);}
+  .cc{cursor:pointer;}
+  .cc-swap{display:block; position:relative; overflow:hidden; height:1.1em;}
+  .cc-swap > span{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    transition:transform .7s cubic-bezier(.76,0,.24,1);}
+  .cc-swap .cc-val{position:absolute; left:0; right:0; top:100%;}
+  .cc.shown .cc-swap > span{transform:translate3d(0,-100%,0);}
+  .cc-copied{position:absolute; bottom:14px; right:18px; font-family:var(--mono); font-size:11px; letter-spacing:.12em;
+    text-transform:uppercase; color:#fff; background:var(--accent); padding:4px 8px;
+    opacity:0; transform:translateY(6px); transition:opacity .2s ease, transform .2s ease; pointer-events:none;}
+  .cc-copied.on{opacity:1; transform:none;}
+  .csoc .cbig{display:flex; justify-content:space-between; align-items:flex-end;}
+  .csoc .soc-arr{transition:transform .4s cubic-bezier(.76,0,.24,1);}
+  .csoc:hover .soc-arr{transform:translate(4px,-4px);}
+  .cdot{display:inline-block; width:8px; height:8px; border-radius:50%; background:#2fbf71; margin-right:10px;
+    vertical-align:middle; box-shadow:0 0 0 0 rgba(47,191,113,.5); animation:cpulse 2.2s ease-out infinite;}
+  @keyframes cpulse{0%{box-shadow:0 0 0 0 rgba(47,191,113,.5)} 100%{box-shadow:0 0 0 10px rgba(47,191,113,0)}}
+
   /* ---- reveal / slide-in animations ---- */
   :root{ --ease-out:cubic-bezier(.22,.68,.28,1); }
   .reveal{opacity:0; transform:translateY(26px);
@@ -619,6 +707,13 @@
   /* ---- responsive ---- */
   @media (max-width:760px){
     .hero{padding:54px 0 44px;}
+    .xh-layer{padding:54px 0 48px; min-height:auto;}
+    .xh-row{font-size:clamp(64px,20vw,120px);}
+    .xh-robot{width:min(420px,88vw);}
+    .cgrid{grid-template-columns:1fr;}
+    .cgrid > *{min-height:84px;}
+    .cgrid > *:nth-child(odd){border-right:none;}
+    .cgrid > *:nth-last-child(2){border-bottom:1px solid var(--line);}
     .hero-grid{grid-template-columns:1fr; gap:36px;}
     .matrix{grid-template-columns:1fr;}
     .cap:nth-child(odd){border-right:none;}
@@ -635,6 +730,12 @@
 
   @media (prefers-reduced-motion:reduce){
     .reveal{opacity:1; transform:none; transition:none;}
+    .scrub .w{opacity:1;}
+    .roll .ch{transition:none;}
+    .roll .ch.loop{animation:none;}
+    .xh-spacer{height:0;}
+    .cdot{animation:none;}
+    .cc-swap > span{transition:none;}
     html{scroll-behavior:auto;}
   }
 </style>
@@ -649,6 +750,7 @@
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/occt-import-js@0.0.22/dist/occt-import-js.js"></script>
+<link rel="stylesheet" href="assets/cad.css">
 </head>
 <body>
 
@@ -667,25 +769,36 @@
 
 <main id="top">
 
-  <!-- HERO -->
-  <header class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-main reveal-l">
-        <p class="eyebrow"><span class="tick"></span>Portfolio — Engineering &amp; Making</p>
-        <h1 class="name">Xuanning <span class="nick">"Jeff"</span> Jin</h1>
-        <p class="lede">Robotics and embedded systems — mechanical design, electronics, and control software.</p>
-      </div>
+  <!-- HERO — a cursor "lens" reveals a dark x-ray copy of this layer (built by JS) -->
+  <div class="xh-pin" id="xh-pin">
+  <header class="xhero" id="xhero">
+    <div class="xh-layer xh-base">
+      <div class="xh-words" aria-hidden="true"></div>
+      <div class="wrap hero-grid xh-front">
+        <div class="hero-main reveal-l">
+          <p class="eyebrow"><span class="tick"></span>Portfolio — Engineering &amp; Making</p>
+          <h1 class="name">Xuanning <span class="nick">"Jeff"</span> Jin</h1>
+          <p class="lede">Robotics and embedded systems — mechanical design, electronics, and control software.</p>
+          <p class="xh-facts">Founder, <span class="vex-hover" tabindex="0">VEX</span> team Makapaka · 2024 VEX Robotics World Champions</p>
+        </div>
 
-      <aside class="titleblock reveal-r">
-        <dl style="margin:0;">
-          <div class="tb-row"><dt>Based</dt><dd>Pittsburgh, PA · Shanghai</dd></div>
-          <div class="tb-row"><dt>School</dt><dd>Shady Side Academy</dd></div>
-          <div class="tb-row"><dt>Focus</dt><dd>CAD · Electronics · Code</dd></div>
-          <div class="tb-row"><dt>Languages</dt><dd>EN · 中文</dd></div>
-        </dl>
-      </aside>
+        <aside class="titleblock reveal-r">
+          <dl style="margin:0;">
+            <div class="tb-row"><dt>Based</dt><dd>Pittsburgh, PA · Shanghai</dd></div>
+            <div class="tb-row"><dt>School</dt><dd>Shady Side Academy</dd></div>
+            <div class="tb-row"><dt>Focus</dt><dd>CAD · Electronics · Code</dd></div>
+            <div class="tb-row"><dt>Languages</dt><dd>EN · 中文</dd></div>
+          </dl>
+        </aside>
+      </div>
     </div>
+    <div class="xh-layer xh-reveal" aria-hidden="true"></div>
   </header>
+  <div class="xh-spacer" aria-hidden="true"></div>
+  </div>
+
+  <!-- skills band — slides sideways as you scroll -->
+  <div class="band" aria-hidden="true"><div class="band-track" data-band-dir="1"></div></div>
 
   <!-- ABOUT -->
   <section id="about">
@@ -695,10 +808,10 @@
         <h2 class="sec-title">About</h2>
         <span class="sec-rule"></span>
       </div>
-      <p class="about-body reveal">
+      <p class="about-body reveal scrub">
         Founder of VEX team <strong>Makapaka</strong> (55286A, 55288A) —
         <strong>2024 VEX Robotics World Champions</strong>. CAD in SolidWorks and Fusion; electronics
-        in KiCad with Arduino and ESP32; control code in C/C++. Other work: competitive programming
+        in KiCad and Fritzing with Arduino and ESP32; control code in C/C++. Other work: competitive programming
         (USACO), a remote-controlled Dalek prop, two VEX scouting apps on the App Store, and 3D art
         in Blender.
       </p>
@@ -799,7 +912,7 @@
         </div>
         <div class="cap">
           <h3>Electronics</h3>
-          <p>Arduino &amp; ESP32, motor control, KiCad schematics, power and sensor circuits.</p>
+          <p>Arduino &amp; ESP32, motor control, KiCad and Fritzing schematics, power and sensor circuits.</p>
         </div>
         <div class="cap">
           <h3>Programming</h3>
@@ -885,30 +998,32 @@
         <h2 class="sec-title">Contact</h2>
         <span class="sec-rule"></span>
       </div>
-      <div class="contact-grid reveal">
-        <div class="contact-cell">
-          <span class="label">Email</span>
-          <a href="mailto:jeffjin2022@gmail.com">jeffjin2022@gmail.com</a>
+      <div class="cgrid reveal">
+        <div class="cc" role="button" tabindex="0" data-copy="jeffjin2022@gmail.com">
+          <span class="ctop"><span>01 / Email</span><span class="cact">Click to copy</span></span>
+          <span class="cbig cc-swap"><span class="cc-key">Email</span><span class="cc-val">jeffjin2022@gmail.com</span></span>
+          <span class="cc-copied">Copied</span>
         </div>
-        <div class="contact-cell">
-          <span class="label">Phone</span>
-          <a href="tel:+17745561827">774-556-1827</a>
+        <div class="cc" role="button" tabindex="0" data-copy="774-556-1827">
+          <span class="ctop"><span>02 / Phone</span><span class="cact">Click to copy</span></span>
+          <span class="cbig cc-swap"><span class="cc-key">Phone</span><span class="cc-val">774-556-1827</span></span>
+          <span class="cc-copied">Copied</span>
         </div>
-        <div class="contact-cell">
-          <span class="label">GitHub</span>
-          <a href="https://github.com/Jeffjinabcd" target="_blank" rel="noopener">github.com/Jeffjinabcd</a>
+        <a class="csoc" href="https://github.com/Jeffjinabcd" target="_blank" rel="noopener">
+          <span class="ctop"><span>03 / Code</span><span class="cact">Open</span></span>
+          <span class="cbig"><span class="soc-t">GitHub</span><span class="soc-arr">↗</span></span>
+        </a>
+        <a class="csoc" href="https://www.linkedin.com/in/xuanning-jin-2701b8304/" target="_blank" rel="noopener">
+          <span class="ctop"><span>04 / Profile</span><span class="cact">Open</span></span>
+          <span class="cbig"><span class="soc-t">LinkedIn</span><span class="soc-arr">↗</span></span>
+        </a>
+        <div>
+          <span class="ctop"><span>05 / Location</span><span>ET · CST</span></span>
+          <span class="cbig">Pittsburgh, PA · Shanghai</span>
         </div>
-        <div class="contact-cell">
-          <span class="label">LinkedIn</span>
-          <a href="https://www.linkedin.com/in/xuanning-jin-2701b8304/" target="_blank" rel="noopener">linkedin.com/in/xuanning-jin-2701b8304</a>
-        </div>
-        <div class="contact-cell">
-          <span class="label">Location</span>
-          <span>Pittsburgh, PA · Shanghai</span>
-        </div>
-        <div class="contact-cell">
-          <span class="label">Status</span>
-          <span>Open to internships &amp; collaboration</span>
+        <div>
+          <span class="ctop"><span>06 / Status</span><span></span></span>
+          <span class="cbig"><span class="cdot"></span>Open to internships &amp; collaboration</span>
         </div>
       </div>
     </div>
@@ -976,7 +1091,7 @@
 // ── Scroll-reveal ─────────────────────────────────────────────────────────────
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var sel = '.reveal, .reveal-l, .reveal-r, .manifest, .matrix, .contact-grid, .projects-bar';
+  var sel = '.reveal, .reveal-l, .reveal-r, .manifest, .matrix, .contact-grid, .cgrid, .projects-bar';
   var els = document.querySelectorAll(sel);
   if (reduce || !('IntersectionObserver' in window)) {
     els.forEach(function(el){ el.classList.add('in'); });
@@ -1765,5 +1880,319 @@
 })();
 </script>
 
+<script>
+// ── Motion: hero lens, robot pop, scroll-driven bands, word scrub, rolling links ──
+(function(){
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(/[?&]motion=1\b/.test(location.search)) reduce = false;   // force motion on (for testing)
+  var noHover = window.matchMedia && matchMedia('(hover: none)').matches;
+  function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+  function lerp(a,b,t){ return a+(b-a)*t; }
+  function mod(a,n){ return ((a%n)+n)%n; }
+
+  // ---------- hero lens ----------
+  var hero = document.getElementById('xhero');
+  var base = hero && hero.querySelector('.xh-base');
+  var rev  = hero && hero.querySelector('.xh-reveal');
+  var rowsBase = [], rowsRev = [], unitW = [];
+  var WORDS = [['MAKAPAKA', 1], ['55286A · 55288A', -1], ['WORLD CHAMPIONS 2024', 1]];
+
+  if(hero){
+    var box = base.querySelector('.xh-words');
+    WORDS.forEach(function(w, i){
+      var row = document.createElement('div'); row.className = 'xh-row';
+      for(var k = 0; k < 8; k++){
+        var u = document.createElement('span'); u.className = 'xh-unit'; u.textContent = w[0] + '  ·';
+        row.appendChild(u);
+      }
+      box.appendChild(row);
+    });
+    // the dark layer holds ONLY the red outline words + a static robot image; it covers everything inside the lens
+    var revWords = document.createElement('div'); revWords.className = 'xh-words';
+    revWords.innerHTML = box.innerHTML;
+    rev.innerHTML = '';
+    rev.appendChild(revWords);
+    rowsBase = [].slice.call(base.querySelectorAll('.xh-row'));
+    rowsRev  = [].slice.call(rev.querySelectorAll('.xh-row'));
+    function measure(){ unitW = rowsBase.map(function(r){ return r.firstChild.offsetWidth || 1; }); }
+    measure(); window.addEventListener('resize', measure);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  }
+
+  var tx = 0, ty = 0, cx = 0, cy = 0, tr = 0, cr = 0, inside = false;
+  var mX = -1, mY = -1, hasPtr = false;          // last pointer position (viewport)
+  var vex = hero && base.querySelector('.vex-hover');
+  var popOn = false;
+  function lensR(){ return clamp(window.innerWidth * 0.12, 110, 200); }
+
+  // liquid lens = metaballs: a head that follows the cursor, a chain of smaller drops that trail it,
+  // and two slow "wobble" drops inside. Their combined field is traced into ONE outline, so fast
+  // moves pull out a thin, tapering tail and at rest it settles into a soft, slightly odd blob.
+  var CHAIN = [1, .86, .74, .63, .53, .44, .36, .29], balls = [], gooReady = false;
+  for(var bi = 0; bi < CHAIN.length; bi++) balls.push({x:0, y:0});
+  var RAYS = 72;
+  function goo(x, y, R, t, dt, snap){
+    var i, j;
+    if(snap || !gooReady){ for(i = 0; i < balls.length; i++){ balls[i].x = x; balls[i].y = y; } gooReady = true; }
+    balls[0].x = x; balls[0].y = y;
+    var kf = 1 - Math.pow(0.7, dt / 16.67);
+    for(i = 1; i < balls.length; i++){
+      balls[i].x = lerp(balls[i].x, balls[i - 1].x, kf); balls[i].y = lerp(balls[i].y, balls[i - 1].y, kf);
+    }
+    // normalise so the resting blob has radius ~R
+    var src = [], sum = 0;
+    for(i = 0; i < balls.length; i++) src.push([balls[i].x, balls[i].y, CHAIN[i]]);
+    src.push([x + R * 0.30 * Math.cos(t * 0.9), y + R * 0.26 * Math.sin(t * 1.3), 0.62]);
+    src.push([x + R * 0.28 * Math.cos(t * 0.7 + 2.4), y + R * 0.32 * Math.sin(t * 1.1 + 1.1), 0.55]);
+    for(i = 0; i < src.length; i++) sum += src[i][2] * src[i][2];
+    var norm = R / Math.sqrt(sum);
+    var ox = 0, oy = 0, wsum = 0, ext = 0;
+    for(i = 0; i < src.length; i++){
+      src[i][2] = src[i][2] * src[i][2] * norm * norm;                // store r^2
+      ox += src[i][0] * src[i][2]; oy += src[i][1] * src[i][2]; wsum += src[i][2];
+    }
+    ox /= wsum; oy /= wsum;
+    for(i = 0; i < src.length; i++) ext = Math.max(ext, Math.hypot(src[i][0] - ox, src[i][1] - oy) + Math.sqrt(src[i][2]));
+    var maxD = ext * 1.5 + R * 0.3, STEPS = 44, step = maxD / STEPS;
+    function field(px, py){
+      var f = 0;
+      for(var q = 0; q < src.length; q++){
+        var dx = px - src[q][0], dy = py - src[q][1];
+        f += src[q][2] / (dx * dx + dy * dy + 1e-3);
+      }
+      return f;
+    }
+    var pts = [];
+    for(j = 0; j < RAYS; j++){
+      var th = j / RAYS * Math.PI * 2, c = Math.cos(th), sn = Math.sin(th), lastIn = 0;
+      for(var k = 1; k <= STEPS; k++){ if(field(ox + c * k * step, oy + sn * k * step) >= 1) lastIn = k; }
+      var lo = lastIn * step, hi = lo + step;
+      for(var it = 0; it < 6; it++){ var mid = (lo + hi) / 2; if(field(ox + c * mid, oy + sn * mid) >= 1) lo = mid; else hi = mid; }
+      pts.push([ox + c * lo, oy + sn * lo]);
+    }
+    var N = pts.length, d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+    for(var q2 = 0; q2 < N; q2++){
+      var p0 = pts[(q2 - 1 + N) % N], q1 = pts[q2], p2 = pts[(q2 + 1) % N], p3 = pts[(q2 + 2) % N];
+      d += 'C' + (q1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (q1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' '
+              + (p2[0] - (p3[0] - q1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - q1[1]) / 6).toFixed(1) + ' '
+              + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+    }
+    return d + 'Z';
+  }
+
+  var pop = null;
+  if(hero){
+    // static robot image behind the red words (never moves)
+    pop = document.createElement('img');
+    pop.className = 'xh-robot'; pop.alt = ''; pop.decoding = 'async';
+    pop.onerror = function(){ pop.dataset.missing = '1'; pop.style.display = 'none'; };
+    pop.src = 'assets/robot/robot.png';
+    rev.insertBefore(pop, rev.firstChild);
+
+    document.addEventListener('pointermove', function(e){ mX = e.clientX; mY = e.clientY; hasPtr = e.pointerType !== 'touch'; });
+    document.documentElement.addEventListener('pointerleave', function(){ hasPtr = false; });
+    var pin = document.getElementById('xh-pin'), spacer = pin && pin.querySelector('.xh-spacer');
+    var topbar = document.querySelector('.topbar');
+    function pinTop(){ var h = topbar ? topbar.offsetHeight : 0; hero.style.setProperty('--pin-top', h + 'px'); return h; }
+    var pinH = pinTop(); window.addEventListener('resize', function(){ pinH = pinTop(); });
+    if(vex){
+      vex.addEventListener('pointerenter', function(){ popOn = true; });
+      vex.addEventListener('pointerleave', function(){ popOn = false; });
+      vex.addEventListener('click', function(){ popOn = !popOn; });   // tap on phones
+    }
+  }
+
+  // ---------- scroll band ----------
+  var band = document.querySelector('.band-track'), bandUnit = 1;
+  if(band){
+    var ITEMS = ['SolidWorks','Fusion','KiCad','Fritzing','ESP32','Arduino','C / C++','USACO','Blender','Bambu','V5RC'];
+    var html = '';
+    for(var r = 0; r < 4; r++) ITEMS.forEach(function(t){ html += '<span class="bi">'+t+'</span><span class="bd">✦</span>'; });
+    band.innerHTML = html;
+    var mb = function(){ bandUnit = band.scrollWidth / 4 || 1; };
+    mb(); window.addEventListener('resize', mb);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(mb);
+  }
+
+  // ---------- word scrub ----------
+  var scrubs = [].slice.call(document.querySelectorAll('.scrub')).map(function(p){
+    var walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), nodes = [], n;
+    while((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function(t){
+      var frag = document.createDocumentFragment();
+      t.textContent.split(/(\s+)/).forEach(function(part){
+        if(!part) return;
+        if(/^\s+$/.test(part)){ frag.appendChild(document.createTextNode(part)); return; }
+        var s = document.createElement('span'); s.className = 'w'; s.textContent = part; frag.appendChild(s);
+      });
+      t.parentNode.replaceChild(frag, t);
+    });
+    return { el: p, words: [].slice.call(p.querySelectorAll('.w')), lit: -1 };
+  });
+
+  // ---------- rolling link text ----------
+  function rollify(el, host){
+    var text = el.textContent; if(!text.trim()) return;
+    function row(cls){
+      var r = document.createElement('span'); r.className = 'rr ' + cls;
+      [].forEach.call(text, function(c, i){
+        var s = document.createElement('span'); s.className = 'ch';
+        s.style.setProperty('--i', i); s.textContent = c === ' ' ? ' ' : c;
+        r.appendChild(s);
+      });
+      return r;
+    }
+    var wrap = document.createElement('span'); wrap.className = 'roll';
+    wrap.appendChild(row('rr1'));
+    var second = row('rr2'); second.setAttribute('aria-hidden', 'true'); wrap.appendChild(second);
+    el.setAttribute('aria-label', text);
+    el.textContent = ''; el.appendChild(wrap);
+    (host || el).classList.add('roll-host');
+  }
+  document.querySelectorAll('.nav a').forEach(function(a){ rollify(a); });
+  document.querySelectorAll('.ext-repo').forEach(function(a){
+    var nm = a.querySelector('.ext-repo-name'); if(nm) rollify(nm, a);
+  });
+
+  // social links: roll continuously while hovered; on leave each letter finishes its current roll, then stops
+  document.querySelectorAll('.csoc').forEach(function(a){
+    var t = a.querySelector('.soc-t'); if(!t) return;
+    a.setAttribute('aria-label', t.textContent);
+    rollify(t, a); a.classList.remove('roll-host');
+    var chars = [].slice.call(t.querySelectorAll('.ch'));
+    var top = t.querySelectorAll('.rr1 .ch'), bot = t.querySelectorAll('.rr2 .ch');
+    for(var ci = 0; ci < top.length; ci++){          // each letter gets its own speed (same for its copy)
+      var dur = (0.45 + Math.random() * 0.75).toFixed(2) + 's', dl = (Math.random() * 0.12).toFixed(2) + 's';
+      [top[ci], bot[ci]].forEach(function(c){ if(c){ c.style.setProperty('--d', dur); c.style.setProperty('--dl', dl); } });
+    }
+    chars.forEach(function(c){
+      c.addEventListener('animationstart', function(){ c._started = true; });
+      c.addEventListener('animationiteration', function(){
+        if(c._stop){ c.classList.remove('loop'); c._stop = c._started = false; }
+      });
+    });
+    function start(){ chars.forEach(function(c){ c._stop = false; c.classList.add('loop'); }); }
+    function stop(){
+      chars.forEach(function(c){
+        if(c._started) c._stop = true; else c.classList.remove('loop');   // not begun yet: just cancel
+      });
+    }
+    a.addEventListener('pointerenter', start); a.addEventListener('pointerleave', stop);
+    a.addEventListener('focus', start); a.addEventListener('blur', stop);
+  });
+
+  // contact cells: hover (or tap/focus) reveals the value for good; click copies it
+  function copyFallback(s){
+    var ta = document.createElement('textarea'); ta.value = s; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0'; ta.style.top = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try{ ok = document.execCommand('copy'); } catch(e){}
+    ta.remove();
+    return ok ? Promise.resolve() : Promise.reject();
+  }
+  function copyText(s){
+    if(navigator.clipboard && window.isSecureContext){
+      return navigator.clipboard.writeText(s).catch(function(){ return copyFallback(s); });
+    }
+    return copyFallback(s);
+  }
+  document.querySelectorAll('.cc').forEach(function(cell){
+    var hint = cell.querySelector('.cc-hint'), badge = cell.querySelector('.cc-copied'), timer;
+    var val = cell.getAttribute('data-copy');
+    cell.setAttribute('aria-label', cell.querySelector('.cc-key').textContent + ': ' + val + ' (click to copy)');
+    function show(){
+      if(cell.classList.contains('shown')) return;
+      cell.classList.add('shown'); if(hint) hint.textContent = 'click to copy';
+    }
+    function copy(){
+      show();
+      copyText(val).then(function(){
+        badge.textContent = 'Copied'; badge.classList.add('on');
+        clearTimeout(timer); timer = setTimeout(function(){ badge.classList.remove('on'); }, 1600);
+      }, function(){});
+    }
+    cell.addEventListener('pointerenter', show); cell.addEventListener('focus', show);
+    cell.addEventListener('click', copy);
+    cell.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); copy(); } });
+  });
+
+  // ---------- one loop for everything ----------
+  var t0 = performance.now(), last = t0;
+  function frame(now){
+    requestAnimationFrame(frame);
+    var dt = Math.min(64, now - last); last = now;
+    var sy = window.scrollY;
+
+    if(hero){
+      var hb = hero.getBoundingClientRect();
+      if(hb.bottom > 0 && hb.top < window.innerHeight){
+        var wasInside = inside;
+        if(noHover && !reduce){                            // phones: the lens wanders on its own
+          var t = (now - t0) / 1000;
+          tx = hb.width * (0.5 + 0.32 * Math.sin(t * 0.55));
+          ty = hb.height * (0.5 + 0.28 * Math.cos(t * 0.8));
+          inside = true;
+        } else {
+          // recomputed every frame so the lens stays under the cursor while the page scrolls
+          tx = mX - hb.left; ty = mY - hb.top;
+          inside = hasPtr && mX >= hb.left && mX <= hb.right && mY >= hb.top && mY <= hb.bottom;
+        }
+        // pinned-scroll progress: 0 at the top, 1 when the spacer has been scrolled through
+        var prog = 0;
+        if(spacer && spacer.offsetHeight > 0){
+          prog = clamp((pinH - pin.getBoundingClientRect().top) / spacer.offsetHeight, 0, 1);
+        }
+        if(prog > 0.001){                                   // during the pin the lens stays open and grows
+          if(!inside){ tx = clamp(tx, 0, hb.width); ty = clamp(ty, 0, hb.height);
+            if(!hasPtr || mX < 0){ tx = hb.width / 2; ty = hb.height / 2; } }
+          inside = true;
+        }
+        var cover = Math.hypot(hb.width, hb.height) * 1.15;  // big enough to cover the whole hero
+        var e = prog * prog * (3 - 2 * prog);               // smoothstep
+        var snap = false;
+        if(inside && !wasInside && cr < 2){ cx = tx; cy = ty; snap = true; }
+        tr = inside ? lerp(lensR() * (popOn ? 1.35 : 1), cover, e) : 0;
+        var k = reduce ? 1 : 1 - Math.pow(0.0009, dt / 1000);   // frame-rate independent smoothing
+        cx = lerp(cx, tx, k); cy = lerp(cy, ty, k);
+        cr = lerp(cr, tr, reduce ? 1 : 1 - Math.pow(0.004, dt / 1000));
+        if(cr < 0.5){
+          rev.style.clipPath = 'polygon(0 0,0 0,0 0)'; gooReady = false;
+        } else {
+          rev.style.clipPath = 'path("' + goo(cx, cy, cr, reduce ? 0 : (now - t0) / 1000, dt, snap || reduce) + '")';
+        }
+
+        // background words: slow drift + scroll-driven sideways motion, mirrored in both layers
+        var drift = reduce ? 0 : (now - t0) * 0.02;
+        for(var i = 0; i < rowsBase.length; i++){
+          var dir = WORDS[i][1];
+          var off = -mod((drift + sy * 0.6) * dir, unitW[i] || 1);
+          var tf = 'translate3d(' + off.toFixed(1) + 'px,0,0)';
+          rowsBase[i].style.transform = tf; if(rowsRev[i]) rowsRev[i].style.transform = tf;
+        }
+
+      }
+    }
+
+    // skills band moves sideways with scroll
+    if(band && !reduce){
+      band.style.transform = 'translate3d(' + (-mod(sy * 1.3 + (now - t0) * 0.045, bandUnit)).toFixed(1) + 'px,0,0)';
+    }
+
+    // light words up in reading order as each paragraph scrolls through the viewport
+    for(var s = 0; s < scrubs.length; s++){
+      var sc = scrubs[s], rb = sc.el.getBoundingClientRect(), vh = window.innerHeight;
+      var p = clamp((vh * 0.85 - rb.top) / (rb.height + vh * 0.35), 0, 1);
+      var nLit = reduce ? sc.words.length : Math.round(p * sc.words.length);
+      if(nLit !== sc.lit){
+        for(var w = 0; w < sc.words.length; w++) sc.words[w].classList.toggle('lit', w < nLit);
+        sc.lit = nLit;
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+
+<script src="assets/cad.js" defer></script>
 </body>
 </html>
